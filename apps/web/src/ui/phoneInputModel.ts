@@ -93,7 +93,7 @@ export function phoneCountryOptions(viewer?: string | null): PhoneCountryOption[
   return options
 }
 
-const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+import { fold } from '../ui/fold.ts'
 
 /**
  * The countries that match what was typed, best first, without the group headings: by calling code when the query is

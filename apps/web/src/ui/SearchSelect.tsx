@@ -39,7 +39,7 @@ type Props = {
   searchable?: boolean
 }
 
-const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+import { fold } from '../ui/fold.ts'
 
 /** Options whose label starts with what was typed first, then those that contain it, or whose meta is it. */
 export function searchOptions(options: readonly SearchOption[], query: string): SearchOption[] {

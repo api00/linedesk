@@ -5,6 +5,7 @@ import { formatPhone } from '../inbox-model.ts'
 import { parseTs } from '../time.ts'
 import { msg } from '@linedesk/i18n'
 import { i18n } from '../i18n/index.tsx'
+import { fold } from '../ui/fold.ts'
 
 export type ContactRow = {
   contact: Contact
@@ -66,15 +67,16 @@ const digitsOf = (text: string) => text.replace(/\D/g, '')
 /** Queries made only of digits and phone punctuation also match the number with its formatting ignored. */
 const PHONE_QUERY = /^[\d\s()+.-]+$/
 
-/** Search over name, company, email and phone (digits only, so "503-555" finds +1 503 555 0142). */
+/** Search over name, company, email and phone, accents ignored and words in any order (digits only for phones, so "503-555" finds +1 503 555 0142). */
 export function matchesContact(contact: Contact, query: string): boolean {
-  const q = query.trim().toLowerCase()
+  const q = fold(query.trim())
   if (!q) return true
-  const text = [contact.name, contact.company, contact.email, contact.phone, formatPhone(contact.phone)]
-    .filter(Boolean)
-    .join('\n')
-    .toLowerCase()
-  if (text.includes(q)) return true
+  const text = fold(
+    [contact.name, contact.company, contact.email, contact.phone, formatPhone(contact.phone)]
+      .filter(Boolean)
+      .join('\n'),
+  )
+  if (q.split(/\s+/).every(word => text.includes(word))) return true
   const digits = digitsOf(q)
   return PHONE_QUERY.test(q) && digits.length > 0 && digitsOf(contact.phone).includes(digits)
 }
@@ -94,7 +96,9 @@ const emailKey = (email: string | null) => email?.trim().toLowerCase() || null
  * email (case ignored). Each pair once, the older contact first; deleted contacts are left out.
  */
 export function duplicatePairs(contacts: Iterable<Contact>): [Contact, Contact][] {
-  const live = [...contacts].filter(c => !c.deleted_at).sort((a, b) => parseTs(a.created_at).getTime() - parseTs(b.created_at).getTime())
+  const live = [...contacts]
+    .filter(c => !c.deleted_at)
+    .sort((a, b) => parseTs(a.created_at).getTime() - parseTs(b.created_at).getTime())
   const pairs: [Contact, Contact][] = []
   const seen = new Set<string>()
   const byKey = new Map<string, Contact>()

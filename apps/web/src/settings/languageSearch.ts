@@ -2,7 +2,7 @@
 import { COUNTRY_LANGUAGES } from '@linedesk/actions'
 import { type SearchOption, searchOptions } from '../ui/SearchSelect.tsx'
 
-const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+import { fold } from '../ui/fold.ts'
 
 /** A country's code and the names it is searched by (the UI language's and English). */
 export type CountryNames = { code: string; names: readonly string[] }

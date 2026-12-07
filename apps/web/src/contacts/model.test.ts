@@ -133,8 +133,18 @@ describe('contact search', () => {
 
 describe('duplicates', () => {
   it('pairs contacts with the same number or email (case ignored), older first, each pair once, deleted ones left out', () => {
-    const a = contact({ id: 'a', phone: '+15035550142', email: 'Sam@Example.com', created_at: '2026-11-01 10:00:00+00' })
-    const b = contact({ id: 'b', phone: '+15035550199', email: 'sam@example.com ', created_at: '2026-11-02 10:00:00+00' })
+    const a = contact({
+      id: 'a',
+      phone: '+15035550142',
+      email: 'Sam@Example.com',
+      created_at: '2026-11-01 10:00:00+00',
+    })
+    const b = contact({
+      id: 'b',
+      phone: '+15035550199',
+      email: 'sam@example.com ',
+      created_at: '2026-11-02 10:00:00+00',
+    })
     const c = contact({ id: 'c', phone: '+15035550142', created_at: '2026-11-03 10:00:00+00' })
     const gone = contact({ id: 'gone', phone: '+15035550142', deleted_at: '2026-11-04 10:00:00+00' })
     const alone = contact({ id: 'alone', phone: '+15035550100', email: 'other@example.com' })
@@ -224,5 +234,17 @@ describe('the shared test-call contact (B16)', () => {
     expect(filterContactRows(rows, 'test')).toEqual([])
     expect(isTestCallContact(test)).toBe(true)
     expect(isTestCallContact(mike)).toBe(false)
+  })
+})
+
+describe('contact search, accents and word order', () => {
+  const jose = contact({ name: 'José Müller', company: 'Brightwater Plumbing', phone: '+15035550177' })
+  it('ignores accents', () => {
+    for (const q of ['jose', 'muller', 'José']) expect(matchesContact(jose, q)).toBe(true)
+  })
+  it('matches several words in any order', () => {
+    expect(matchesContact(jose, 'muller jose')).toBe(true)
+    expect(matchesContact(jose, 'jose brightwater')).toBe(true)
+    expect(matchesContact(jose, 'jose boiler')).toBe(false)
   })
 })
