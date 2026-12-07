@@ -133,18 +133,8 @@ describe('contact search', () => {
 
 describe('duplicates', () => {
   it('pairs contacts with the same number or email (case ignored), older first, each pair once, deleted ones left out', () => {
-    const a = contact({
-      id: 'a',
-      phone: '+15035550142',
-      email: 'Sam@Example.com',
-      created_at: '2026-11-01 10:00:00+00',
-    })
-    const b = contact({
-      id: 'b',
-      phone: '+15035550199',
-      email: 'sam@example.com ',
-      created_at: '2026-11-02 10:00:00+00',
-    })
+    const a = contact({ id: 'a', phone: '+15035550142', email: 'Sam@Example.com', created_at: '2026-11-01 10:00:00+00' })
+    const b = contact({ id: 'b', phone: '+15035550199', email: 'sam@example.com ', created_at: '2026-11-02 10:00:00+00' })
     const c = contact({ id: 'c', phone: '+15035550142', created_at: '2026-11-03 10:00:00+00' })
     const gone = contact({ id: 'gone', phone: '+15035550142', deleted_at: '2026-11-04 10:00:00+00' })
     const alone = contact({ id: 'alone', phone: '+15035550100', email: 'other@example.com' })

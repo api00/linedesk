@@ -96,9 +96,7 @@ const emailKey = (email: string | null) => email?.trim().toLowerCase() || null
  * email (case ignored). Each pair once, the older contact first; deleted contacts are left out.
  */
 export function duplicatePairs(contacts: Iterable<Contact>): [Contact, Contact][] {
-  const live = [...contacts]
-    .filter(c => !c.deleted_at)
-    .sort((a, b) => parseTs(a.created_at).getTime() - parseTs(b.created_at).getTime())
+  const live = [...contacts].filter(c => !c.deleted_at).sort((a, b) => parseTs(a.created_at).getTime() - parseTs(b.created_at).getTime())
   const pairs: [Contact, Contact][] = []
   const seen = new Set<string>()
   const byKey = new Map<string, Contact>()
